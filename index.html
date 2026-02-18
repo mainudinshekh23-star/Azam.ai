@@ -1,0 +1,125 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azam AI (No Error Version)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- SIMPLE & CLEAN DESIGN --- */
+        body { margin: 0; padding: 0; background: #fff; font-family: sans-serif; height: 100vh; display: flex; flex-direction: column; }
+        
+        /* HEADER */
+        header { padding: 15px; border-bottom: 1px solid #eee; text-align: center; background: #f8f8f8; }
+        h2 { margin: 0; font-size: 20px; color: #333; }
+        p { margin: 5px 0 0; font-size: 12px; color: #666; }
+
+        /* CHAT AREA */
+        #chat-box { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; scroll-behavior: smooth; }
+        
+        .msg { max-width: 80%; padding: 12px 16px; border-radius: 15px; font-size: 15px; line-height: 1.5; word-wrap: break-word; }
+        .user { align-self: flex-end; background: #000; color: #fff; border-bottom-right-radius: 2px; }
+        .ai { align-self: flex-start; background: #f2f2f2; color: #000; border-bottom-left-radius: 2px; }
+        .ai img { max-width: 100%; border-radius: 10px; margin-top: 10px; display: block; }
+
+        /* CODE BLOCK STYLE */
+        pre { background: #222; color: #fff; padding: 10px; border-radius: 5px; overflow-x: auto; font-size: 13px; }
+
+        /* INPUT AREA */
+        .input-area { padding: 15px; border-top: 1px solid #eee; background: #fff; display: flex; gap: 10px; align-items: center; }
+        input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 30px; outline: none; font-size: 16px; }
+        button { background: #000; color: #fff; border: none; padding: 12px 18px; border-radius: 50%; cursor: pointer; font-size: 18px; }
+        
+        /* LOADING */
+        .typing { font-style: italic; color: #888; font-size: 12px; margin-left: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>Azam Khan AI</h2>
+        <p>No Key • No Login • Unlimited</p>
+    </header>
+
+    <div id="chat-box">
+        <div class="msg ai">
+            <b>Mubarak ho! Main chal gaya! 🎉</b><br><br>
+            Main bina kisi Key ke kaam karta hoon.<br>
+            1. <b>Chat:</b> Kuch bhi puncho.<br>
+            2. <b>Image:</b> "Image of a lion" likho.<br>
+            3. <b>Code:</b> "HTML code for login page" likho.<br><br>
+            <i>(Note: Forex Chart ke liye please official Gemini App use karein.)</i>
+        </div>
+    </div>
+    <div class="typing" id="loading">Azam AI likh raha hai...</div>
+
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Yahan likho...">
+        <button onclick="sendMessage()"><i class="fa fa-paper-plane"></i></button>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const loader = document.getElementById('loading');
+
+        async function sendMessage() {
+            let text = userInput.value.trim();
+            if (!text) return;
+
+            // 1. Show User Message
+            addMsg(text, 'user');
+            userInput.value = "";
+            loader.style.display = "block";
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // 2. CHECK: Image Request?
+            if (text.toLowerCase().startsWith("image of") || text.toLowerCase().startsWith("photo of")) {
+                let prompt = text.replace(/image of|photo of/i, "").trim();
+                let imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`;
+                
+                // Thoda fake wait taaki real lage
+                setTimeout(() => {
+                    loader.style.display = "none";
+                    addMsg(`<img src="${imgUrl}" alt="Generated Image">`, 'ai');
+                }, 1000);
+                return;
+            }
+
+            // 3. CHAT REQUEST (Pollinations Text API - No Key)
+            try {
+                // Ye URL free AI service provide karti hai (OpenAI compatible)
+                let response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(text)}`);
+                
+                if (!response.ok) throw new Error("Net Issue");
+                
+                let data = await response.text();
+                
+                // Code blocks ko sundar dikhane ke liye format karna
+                let formattedData = data.replace(/```(\w+)?\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+                
+                loader.style.display = "none";
+                addMsg(formattedData, 'ai');
+
+            } catch (error) {
+                loader.style.display = "none";
+                addMsg("Oops! Internet slow hai ya server busy hai. Dobara try karein.", 'ai');
+            }
+        }
+
+        function addMsg(html, type) {
+            let div = document.createElement('div');
+            div.className = `msg ${type}`;
+            div.innerHTML = html;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Enter dabane par message bheje
+        userInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") sendMessage();
+        });
+    </script>
+
+</body>
+</html>
